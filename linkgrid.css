@@ -1,0 +1,210 @@
+/* ==========================================================================
+   1. DESIGN TOKENS (Look & Feel Knobs)
+   Change values here to quickly test different visual directions.
+   ========================================================================== */
+:root {
+    /* Grid dimensions (updated dynamically by JS based on DEFAULT_GRID) */
+    --grid-rows: 8;
+    --grid-cols: 8;
+    --cell-width: calc(100% / var(--grid-cols));
+    --cell-height: calc(100% / var(--grid-rows));
+
+    /* Sprite sheet settings (8 letters: a-u-l-e-r-i-u-s) */
+    --sprite-frames: 8;
+
+    /* Colors & borders */
+    --bg-color: #111111;
+    --cell-bg: #111111;
+    --line-color: #8a8a8a;
+    /* turn off lines to test
+    --line-width: 1px; */
+    --line-style: dotted;
+    --outer-border: 1px solid var(--line-color);
+    --grid-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+
+    /* Hover & motion */
+    --hover-scale: 1.06;
+    --hover-transition: transform 0.18s ease, filter 0.18s ease;
+    --tile-drop-shadow: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+    --hover-drop-shadow: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+
+/* ==========================================================================
+   2. BASE / PAGE LAYOUT
+   ========================================================================== */
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: white;
+    font-family: "Inter", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
+/* ==========================================================================
+   3. GRID WINDOW & CELLS
+   ========================================================================== */
+.grid-window {
+    width: calc(100vmin - 4px);
+    max-width: 80vh;
+    max-height: 80vh;
+    aspect-ratio: var(--grid-cols) / var(--grid-rows);
+
+    border: var(--outer-border);
+    box-shadow: var(--grid-shadow);
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    background: var(--bg-color);
+    touch-action: none; /* Prevent default touch scrolling while sliding */
+}
+
+.grid-window:active,
+.grid-window:active * {
+    cursor: grabbing !important;
+}
+
+.item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--cell-width);
+    height: var(--cell-height);
+
+    box-sizing: border-box;
+    border-right: var(--line-width) var(--line-style) var(--line-color);
+    border-bottom: var(--line-width) var(--line-style) var(--line-color);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: var(--cell-bg);
+    will-change: transform;
+    z-index: 1;
+    /* No overflow clipping here: the hover scale needs to bleed out of the
+       cell. Name tiles clip their own sprite via .name-tile { overflow: hidden } */
+}
+
+/* Ghost clones created during dragging so tiles wrap seamlessly across edges */
+.item.ghost {
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ==========================================================================
+   4. TILE CONTENT (Links vs. Sprite Sheet Name Letters)
+   ========================================================================== */
+.item-content {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: var(--hover-transition);
+    filter: var(--tile-drop-shadow);
+}
+
+/* --- Social / Link tiles --- */
+.link-tile a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.link-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    display: block;
+}
+
+/* --- Sprite Sheet Name Tiles ---
+   The strip image is 8 cells wide (800% of one cell).
+   Each letter cell clips overflow and shifts the strip left by (--index * 100%)
+   so only its own 1/8th slice is visible inside the cell.
+*/
+.item[data-key="name1"] { --index: 0; }
+.item[data-key="name2"] { --index: 1; }
+.item[data-key="name3"] { --index: 2; }
+.item[data-key="name4"] { --index: 3; }
+.item[data-key="name5"] { --index: 4; }
+.item[data-key="name6"] { --index: 5; }
+.item[data-key="name7"] { --index: 6; }
+.item[data-key="name8"] { --index: 7; }
+
+.name-tile {
+    overflow: hidden;
+}
+
+.name-tile img {
+    position: absolute;
+    top: 0;
+    left: calc(var(--index, 0) * -100%);
+    width: calc(var(--sprite-frames) * 100%);
+    height: 100%;
+    max-width: none;
+    pointer-events: none;
+    display: block;
+}
+
+/* ==========================================================================
+   5. STATES (Active / Inactive name letters, Solved state, Hover)
+   ========================================================================== */
+.item.activated .item-content .inactive {
+    display: none;
+}
+
+.item:not(.activated) .item-content .active {
+    display: none;
+}
+
+/* Hover effect (only on cells that actually have content) */
+/* Raise the whole cell so the scaled content paints above its neighbours */
+.item:has(.link-tile:hover) {
+    z-index: 2;
+}
+
+.link-tile:hover {
+    transform: scale(var(--hover-scale));
+    filter: var(--hover-drop-shadow);
+}
+
+/* ==========================================================================
+   6. CONTROLS
+   ========================================================================== */
+.controls {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    background: #222;
+    border: 1px solid #333;
+    color: #aaa;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+button:hover {
+    background: #333;
+    color: white;
+}

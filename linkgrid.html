@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Interactive Sliding Grid</title>
+        <link rel="stylesheet" href="linkgrid.css" />
+        <script src="linkgrid.js" defer></script>
+    </head>
+
+    <body>
+        <div id="app">
+            <div class="grid-window" id="grid-window">
+                <!-- Grid items injected here by JS -->
+            </div>
+
+            <div class="controls">
+                <button onclick="shuffleGrid()">Shuffle</button>
+                <button onclick="resetGrid()">Reset</button>
+            </div>
+        </div>
+
+        <!--
+            Templates for Grid Items.
+            Each child here has id="cell_<key>" matching a key in DEFAULT_GRID.
+        -->
+        <div id="templates" style="display: none">
+            <!-- Social / Link Tiles -->
+            <div id="cell_vim">
+                <div class="item-content link-tile">
+                    <a href="https://vimeo.com" target="_blank" draggable="false">
+                        <img src="icons/vimeo.webp" alt="Vimeo" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_you">
+                <div class="item-content link-tile">
+                    <a href="https://youtube.com" target="_blank" draggable="false">
+                        <img src="icons/youtube.webp" alt="YouTube" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_beh">
+                <div class="item-content link-tile">
+                    <a href="https://behance.net" target="_blank" draggable="false">
+                        <img src="icons/behance.webp" alt="Behance" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_blu">
+                <div class="item-content link-tile">
+                    <a href="https://bsky.app" target="_blank" draggable="false">
+                        <img src="icons/bluesky.webp" alt="Bluesky" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_everyperson">
+                <div class="item-content link-tile">
+                    <a href="/everyperson" target="_blank" draggable="false">
+                        <img src="icons/everyperson.gif" alt="Every Person" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_filmscnr">
+                <div class="item-content link-tile">
+                    <a href="https://teia.art/FilmSCNR" target="_blank" draggable="false">
+                        <img src="icons/filmscnr.gif" alt="filmscnr" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_objkt">
+                <div class="item-content link-tile">
+                    <a href="https://objkt.com" target="_blank" draggable="false">
+                        <img src="icons/objkt.svg" alt="objkt.com" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_dpblog">
+                <div class="item-content link-tile">
+                    <a href="http://diffusionpilot.blogspot.com/" target="_blank" draggable="false">
+                        <img src="icons/dpblog.gif" alt="Diffusion Pilot blog" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <div id="cell_dpfilm">
+                <div class="item-content link-tile">
+                    <a href="https://aeon.co/videos/an-animator-ponders-his-purpose-amid-an-ais-infinite-possibilities" target="_blank" draggable="false">
+                        <img src="icons/dpfilm.gif" alt="Diffusion Pilot on Aeon.co" draggable="false" />
+                    </a>
+                </div>
+            </div>
+
+            <!--
+                Sprite Sheet Name Tiles ("a-u-l-e-r-i-u-s").
+                Each tile holds the full horizontal strip image; CSS crops to the
+                specific letter using --index (0..7) set per #name1..#name8.
+            -->
+            <div id="cell_name1">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="a" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="a" draggable="false" />
+                </div>
+            </div>
+            <div id="cell_name2">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="u" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="u" draggable="false" />
+                </div>
+            </div>
+            <div id="cell_name3">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="l" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="l" draggable="false" />
+                </div>
+            </div>
+            <div id="cell_name4">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="e" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="e" draggable="false" />
+                </div>
+            </div>
+            <div id="cell_name5">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="r" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="r" draggable="false" />
+                </div>
+            </div>
+            <div id="cell_name6">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="i" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="i" draggable="false" />
+                </div>
+            </div>
+            <div id="cell_name7">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="u" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="u" draggable="false" />
+                </div>
+            </div>
+            <div id="cell_name8">
+                <div class="item-content name-tile">
+                    <img class="active" src="icons/name_active.gif" alt="s" draggable="false" />
+                    <img class="inactive" src="icons/name_inactive.png" alt="s" draggable="false" />
+                </div>
+            </div>
+        </div>
+    </body>
+</html>
