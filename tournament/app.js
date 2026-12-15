@@ -86,6 +86,11 @@
     return state.bracket.tree[state.sched.active] || [];
   }
 
+  // A real head-to-head matchup. Byes and empty slots have no vote to cast.
+  function isVotable(match) {
+    return !!(match && match.a && match.b);
+  }
+
   function currentBallot() {
     var key = T.nameKey(el['voter-name'].value);
     if (!key || !state.sched) return null;
@@ -153,6 +158,7 @@
     var matches = activeMatches();
     var next = new Array(matches.length).fill(null);
     for (var i = 0; i < matches.length; i++) {
+      if (!isVotable(matches[i])) continue;
       var keep = state.picks[i];
       if (keep && (keep === matches[i].a || keep === matches[i].b)) next[i] = keep;
     }
@@ -164,7 +170,7 @@
     if (!ballot) return;
     var matches = activeMatches();
     for (var i = 0; i < matches.length; i++) {
-      if (state.picks[i]) continue;
+      if (!isVotable(matches[i]) || state.picks[i]) continue;
       var pick = (ballot.picks || [])[i];
       if (pick && (pick === matches[i].a || pick === matches[i].b)) state.picks[i] = pick;
     }
@@ -187,17 +193,23 @@
 
     el['voting-heading'].textContent = state.sched.finished ? 'Voting closed' : 'Matchups';
 
-    if (!matches.length) {
+    var hasVotable = matches.some(isVotable);
+
+    if (!matches.length || !hasVotable) {
       var p = document.createElement('p');
       p.className = 'hint';
       p.textContent = state.sched.finished
         ? 'All rounds are done. Scroll down for the bracket.'
-        : 'No matchups yet. The admin still has to set the tournament up.';
+        : (!matches.length
+          ? 'No matchups yet. The admin still has to set the tournament up.'
+          : 'Nothing to vote on in this round. Check the bracket below.');
       box.appendChild(p);
       return;
     }
 
     matches.forEach(function (match, index) {
+      if (!isVotable(match)) return;
+
       var row = document.createElement('div');
       row.className = 'match';
 
@@ -278,7 +290,8 @@
       col.appendChild(head);
 
       row.forEach(function (match, index) {
-        col.appendChild(bracketMatch(match, T.matchLabel(row.length, index)));
+        var showScores = round < s.active && !!match.a && !!match.b;
+        col.appendChild(bracketMatch(match, T.matchLabel(row.length, index), showScores));
       });
 
       box.appendChild(col);
@@ -296,11 +309,11 @@
     box.appendChild(champCol);
 
     el['bracket-note'].textContent = s.finished
-      ? 'Tournament finished.'
-      : 'Bold = winner. Your pick in the live round has a blue bar.';
+      ? 'Tournament finished. Vote counts from every round are shown.'
+      : 'Bold = winner. Your pick in the live round has a blue bar. Vote counts appear after a round closes.';
   }
 
-  function bracketMatch(match, label) {
+  function bracketMatch(match, label, showScores) {
     var box = document.createElement('div');
     box.className = 'bracket-match';
 
@@ -309,7 +322,7 @@
     head.textContent = label;
     box.appendChild(head);
 
-    [['a', match.a, match.aPlaceholder], ['b', match.b, match.bPlaceholder]].forEach(function (side) {
+    [['a', match.a, match.aPlaceholder, match.votesA], ['b', match.b, match.bPlaceholder, match.votesB]].forEach(function (side) {
       var name = side[1];
       var slot = document.createElement('div');
       slot.className = 'bracket-slot';
@@ -318,7 +331,18 @@
         slot.classList.add('tbd');
         slot.textContent = side[2];
       } else {
-        slot.textContent = name;
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'bracket-name';
+        nameSpan.textContent = name;
+        slot.appendChild(nameSpan);
+
+        if (showScores) {
+          var score = document.createElement('span');
+          score.className = 'bracket-score';
+          score.textContent = String(side[3]);
+          slot.appendChild(score);
+        }
+
         if (match.decided && match.winner === name) slot.classList.add('win');
         if (match.decided && match.winner && match.winner !== name) slot.classList.add('lose');
         if (!match.decided && state.picks[match.index] === name) slot.classList.add('mine');
@@ -333,10 +357,11 @@
 
   function updateStatus() {
     var matches = activeMatches();
+    var votable = matches.filter(isVotable);
     var name = typedName();
     var ballot = currentBallot();
-    var complete = matches.length > 0 && matches.every(function (m, i) {
-      return !!m.a && !!m.b && !!state.picks[i];
+    var complete = votable.length > 0 && matches.every(function (m, i) {
+      return !isVotable(m) || !!state.picks[i];
     });
     var dirty = !ballot || !samePicks(ballot.picks, state.picks);
 
@@ -344,8 +369,10 @@
     btn.disabled = !name || !complete || !dirty || state.sched.finished || state.saving;
     btn.textContent = state.saving ? 'Saving...' : (ballot ? 'Update my vote' : 'Confirm vote');
 
-    var picked = state.picks.filter(Boolean).length;
-    el['picks-status'].textContent = matches.length ? picked + ' of ' + matches.length + ' picked' : '';
+    var picked = matches.reduce(function (count, m, i) {
+      return count + (isVotable(m) && (state.picks[i] === m.a || state.picks[i] === m.b) ? 1 : 0);
+    }, 0);
+    el['picks-status'].textContent = votable.length ? picked + ' of ' + votable.length + ' picked' : '';
 
     var roundBallots = state.ballots.filter(function (b) { return b.round === state.sched.active; }).length;
     el['round-count'].textContent = roundBallots
@@ -358,7 +385,7 @@
     } else if (!matches.length) {
       el['voting-hint'].textContent = 'Nothing to vote on yet.';
       hideNotice();
-    } else if (matches.some(function (m) { return !m.a || !m.b; })) {
+    } else if (!votable.length) {
       el['voting-hint'].textContent = 'Waiting for earlier results before this round can be voted on.';
       hideNotice();
     } else if (!name) {

@@ -342,6 +342,10 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .bracket-slot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   padding: 6px 9px;
   font-size: 0.92rem;
   line-height: 1.25;
@@ -349,17 +353,30 @@ h1, h2, h3, p { margin: 0; }
   overflow-wrap: anywhere;
 }
 
+.bracket-name { min-width: 0; overflow-wrap: anywhere; }
+
+.bracket-score {
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
 .bracket-slot + .bracket-slot { border-top: 1px solid #ddd; }
 
 .bracket-slot.win { background: var(--blue); color: #fff; font-weight: 800; }
 
-.bracket-slot.lose { color: #888; text-decoration: line-through; }
+.bracket-slot.lose { color: #888; }
+
+.bracket-slot.lose .bracket-name { text-decoration: line-through; }
 
 .bracket-slot.tbd { color: #8a8a8a; font-style: italic; }
 
 .bracket-slot.mine { box-shadow: inset 4px 0 0 var(--blue); }
 
 .bracket-slot.champ {
+  display: block;
   border: 2px solid var(--blue);
   text-align: center;
   font-weight: 800;
