@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tournament admin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BBH+Bogle&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <h1>Admin</h1>
+    <p class="desc">Set up the tournament, control rounds, fix votes.</p>
+  </header>
+
+  <div id="fatal" class="notice notice-bad hidden"></div>
+
+  <section class="panel" id="login-panel">
+    <h2>Sign in</h2>
+    <div class="form-row">
+      <label class="field-label" for="email">Email</label>
+      <input type="email" id="email" class="text-input" autocomplete="username">
+    </div>
+    <div class="form-row">
+      <label class="field-label" for="password">Password</label>
+      <input type="password" id="password" class="text-input" autocomplete="current-password">
+    </div>
+    <div class="btn-row">
+      <button type="button" id="sign-in" class="btn confirm">Sign in</button>
+      <span id="login-status" class="hint"></span>
+    </div>
+    <p class="hint" style="margin-top:12px">This is the user you created in Supabase &rarr; Authentication.</p>
+  </section>
+
+  <div id="admin-area" class="hidden">
+
+    <div class="admin-bar">
+      <span>Signed in as <strong id="user-email"></strong></span>
+      <span class="btn-row">
+        <a href="index.html" class="tiny-link">vote page</a>
+        <button type="button" id="sign-out" class="btn small danger">Sign out</button>
+      </span>
+    </div>
+
+    <div id="admin-message" class="notice hidden"></div>
+
+    <section class="panel">
+      <h2>Round control</h2>
+      <p id="live-summary"></p>
+      <p id="schedule-note" class="hint"></p>
+      <div class="btn-row" style="margin-top:12px">
+        <button type="button" id="force-next" class="btn confirm">Force next round</button>
+        <button type="button" id="finish" class="btn danger">Finish tournament</button>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <label class="hint" for="round-set">Jump to round:</label>
+        <input type="number" id="round-set" class="text-input" style="width:80px" min="1" step="1">
+        <button type="button" id="apply-round" class="btn small confirm">Apply</button>
+        <button type="button" id="auto-round" class="btn small">Back to schedule</button>
+      </div>
+      <p class="hint" style="margin-top:8px">Round numbers are 1-based here. "Back to schedule" removes the manual override; scheduled start times still apply.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Tournament</h2>
+      <div class="form-row">
+        <label class="field-label" for="adm-title">Title</label>
+        <input type="text" id="adm-title" class="text-input">
+      </div>
+      <div class="form-row">
+        <label class="field-label" for="adm-description">Description</label>
+        <textarea id="adm-description" class="text-input" rows="2"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="field-label" for="adm-contestants">Contestants (one per line)</label>
+        <textarea id="adm-contestants" class="text-input" rows="10"></textarea>
+        <p id="contestant-count" class="hint"></p>
+      </div>
+      <div class="form-row">
+        <label class="field-label">Round start times (your local time, leave empty to wait for a manual advance)</label>
+        <div id="round-times" class="round-times"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="save-tournament" class="btn confirm">Save tournament</button>
+        <span id="save-status" class="hint"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Tallies - <span id="tally-round">current round</span></h2>
+      <p class="hint">Only you see this. Voters never see results.</p>
+      <div id="tallies"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Ballots</h2>
+      <p id="ballot-count" class="hint"></p>
+      <div id="ballots"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Danger zone</h2>
+      <p class="hint">Deleting all ballots also clears every previous round, so the bracket goes back to empty.</p>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" id="reset-votes" class="btn danger">Delete all ballots</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

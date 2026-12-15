@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tournament vote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BBH+Bogle&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <h1 id="tournament-title">Fediverse Bonfire domain'as</h1>
+    <p id="tournament-description" class="desc">IŠRENKAM GEREUSIA PAVADINIMA EVAH</p>
+    <div class="round-bar">
+      <strong id="round-name">&hellip;</strong>
+      <span id="round-timer"></span>
+      <span id="round-count"></span>
+    </div>
+  </header>
+
+  <div id="fatal" class="notice notice-bad hidden"></div>
+
+  <section class="panel" id="name-panel">
+    <label for="voter-name" class="field-label">Your name</label>
+    <input type="text" id="voter-name" class="text-input" placeholder="e.g. Alex" autocomplete="nickname" maxlength="40">
+    <p class="hint" id="name-hint">one vote per person (unique name) per round</p>
+  </section>
+
+  <section class="panel" id="voting-panel">
+    <h2 id="voting-heading">Matchups</h2>
+    <p id="voting-hint" class="hint">Enter your name above to start voting.</p>
+    <div id="matchups"></div>
+
+    <div class="actions">
+      <span id="picks-status" class="hint"></span>
+      <button type="button" id="submit-vote" class="btn confirm" disabled>Confirm vote</button>
+    </div>
+
+    <div id="vote-status" class="notice hidden"></div>
+
+    <div id="voters-panel" class="voters hidden">
+      <h3>Voted this round</h3>
+      <p id="voters-list"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="bracket-panel">
+    <h2>Bracket</h2>
+    <p id="bracket-timer" class="round-timer-line"></p>
+    <p id="bracket-note" class="hint"></p>
+    <div id="bracket" class="bracket"></div>
+  </section>
+
+  <footer class="site-footer">
+    <span>Top secret super private undercover voting system powered by pure vibes, opencode, and Supabase. Do not share publically.</span>
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
