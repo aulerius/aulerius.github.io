@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>labs - "Exposure"</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Exposure</h1>
+    <p>(text to whatever to text to whatever #1) <time datetime="2026-12-18">2026-12-18</time></p>
+  </header>
+
+  <main class="workspace">
+    <div class="stage" id="stage">
+      <canvas id="view"></canvas>
+      <div class="popup" id="popup" hidden>
+        <p>Describe what you saw.</p>
+        <textarea id="description" rows="4"></textarea>
+        <button id="confirmBtn" type="button" disabled>Confirm</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="row">
+        <button id="startBtn" type="button">Start</button>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+
+      <div>
+        <label for="timeLimit">Time limit</label>
+        <output id="timeLimitOut" for="timeLimit">20 s</output>
+        <input id="timeLimit" type="range" min="5" max="60" step="5" value="20">
+        <p id="timer"></p>
+      </div>
+
+      <div>
+        <label for="imageUrl">Image URL</label>
+        <div class="row">
+          <input id="imageUrl" type="text" spellcheck="false" autocomplete="off">
+          <button id="loadBtn" type="button">Load</button>
+          <button id="randomBtn" type="button">Random</button>
+        </div>
+        <p id="message"></p>
+      </div>
+
+      <div>
+        <label for="hole">Hole size</label>
+        <output id="holeOut" for="hole">14%</output>
+        <input id="hole" type="range" min="6" max="30" step="1" value="14">
+      </div>
+
+      <div>
+        <label for="speed">Burn speed</label>
+        <output id="speedOut" for="speed">1.25×</output>
+        <input id="speed" type="range" min="0.3" max="3" step="0.1" value="1.25">
+      </div>
+
+      <div>
+        <label for="blurThreshold">Blur above speed</label>
+        <output id="blurThresholdOut" for="blurThreshold">200 px/s</output>
+        <input id="blurThreshold" type="range" min="0" max="3000" step="50" value="200">
+      </div>
+
+      <div>
+        <label for="blurAmount">Blur amount</label>
+        <output id="blurAmountOut" for="blurAmount">12 px</output>
+        <input id="blurAmount" type="range" min="0" max="30" step="1" value="12">
+      </div>
+
+      <div id="descriptionBox" hidden>
+        <label>Your description</label>
+        <p id="descriptionOut"></p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
